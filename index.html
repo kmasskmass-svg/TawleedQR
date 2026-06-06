@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولّد بطاقة كيو آر كود رسمية</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06081a; --card: #0f1530; --border: #1b2540;
+      --gold: #c9960f; --gold-bright: #ffcc40; --gold-mid: #e6ab1a;
+      --text: #e0eaff; --muted: #4e6088;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background:var(--bg); font-family:'Cairo',sans-serif; color:var(--text);
+      min-height:100vh; padding:2.5rem 1rem 4rem; direction:rtl;
+    }
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:radial-gradient(rgba(140,100,255,0.05) 1px,transparent 1px);
+      background-size:24px 24px; pointer-events:none; z-index:0;
+    }
+    .wrap { max-width:540px; margin:0 auto; position:relative; z-index:1; }
+
+    /* HEADER */
+    .header { text-align:center; margin-bottom:2.2rem; }
+    .badge {
+      display:inline-flex; align-items:center; gap:.45rem;
+      padding:.32rem .9rem; border:1px solid rgba(201,150,15,.35); border-radius:100px;
+      background:rgba(201,150,15,.07); font-size:.72rem; font-weight:700;
+      color:var(--gold-bright); letter-spacing:.06em; margin-bottom:.85rem;
+    }
+    .badge-dot { width:5px; height:5px; border-radius:50%; background:var(--gold-bright); box-shadow:0 0 7px var(--gold-bright); }
+    .header h1 {
+      font-size:1.85rem; font-weight:900; line-height:1.2;
+      background:linear-gradient(140deg,#fff 10%,var(--gold-bright) 80%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      margin-bottom:.4rem;
+    }
+    .header p { color:var(--muted); font-size:.86rem; }
+
+    /* FORM CARD */
+    .form-card {
+      background:var(--card); border:1px solid var(--border); border-radius:22px;
+      padding:1.8rem 1.75rem; margin-bottom:1.5rem;
+      box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .field-label {
+      font-size:.76rem; font-weight:800; color:var(--muted);
+      letter-spacing:.07em; text-transform:uppercase; margin-bottom:.45rem; display:block;
+    }
+    .input-group { margin-bottom:1.25rem; }
+    input[type="url"] {
+      width:100%; padding:.88rem 1rem; background:rgba(255,255,255,.04);
+      border:1px solid var(--border); border-radius:12px;
+      color:var(--text); font-family:'Cairo',sans-serif; font-size:.88rem;
+      direction:ltr; text-align:left; transition:border-color .2s,box-shadow .2s;
+    }
+    input:focus, textarea:focus {
+      outline:none; border-color:var(--gold-mid); box-shadow:0 0 0 3px rgba(201,150,15,.12);
+    }
+    input::placeholder, textarea::placeholder { color:var(--muted); opacity:.7; }
+    .err { font-size:.78rem; color:#f87171; margin-top:.35rem; display:none; }
+    .err.on { display:block; }
+
+    /* TEXTAREA */
+    textarea#titleInput {
+      width:100%; padding:.88rem 1rem;
+      background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:12px;
+      color:var(--text); font-family:'Cairo',sans-serif; font-size:.95rem;
+      resize:vertical; min-height:82px; line-height:1.65;
+      direction:rtl; text-align:right; transition:border-color .2s,box-shadow .2s;
+    }
+
+    /* SECTION SEP */
+    .sec-sep {
+      display:flex; align-items:center; gap:.6rem;
+      font-size:.72rem; font-weight:800; color:var(--muted);
+      letter-spacing:.09em; text-transform:uppercase;
+      margin-bottom:.9rem; margin-top:.1rem;
+    }
+    .sec-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* FONT GRID */
+    .font-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:.42rem; margin-bottom:1.2rem;
+    }
+    .font-chip {
+      padding:.55rem .3rem .4rem; border:1.5px solid var(--border); border-radius:10px;
+      background:rgba(255,255,255,.03); cursor:pointer; text-align:center;
+      transition:all .18s; color:var(--text);
+    }
+    .font-chip:hover { border-color:var(--gold-mid); transform:translateY(-1px); background:rgba(255,255,255,.055); }
+    .font-chip.active { border-color:var(--gold-mid); background:rgba(201,150,15,.10); }
+    .font-chip .fp { font-size:1.05rem; display:block; line-height:1.3; }
+    .font-chip .fl { font-size:.58rem; color:var(--muted); font-family:'Cairo',sans-serif; margin-top:.2rem; display:block; }
+
+    /* SIZE + ALIGN ROW */
+    .sa-row { display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:end; margin-bottom:1.2rem; }
+    .size-inner { display:flex; align-items:center; gap:.65rem; margin-top:.42rem; }
+    .size-val {
+      min-width:40px; text-align:center; font-size:.82rem; font-weight:700;
+      color:var(--gold-bright); background:rgba(201,150,15,.10); border-radius:7px; padding:.28rem .4rem;
+    }
+    input[type="range"] {
+      flex:1; -webkit-appearance:none; appearance:none; height:4px; border-radius:2px;
+      background:var(--border); outline:none; cursor:pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance:none; width:17px; height:17px; border-radius:50%;
+      background:var(--gold-mid); cursor:pointer;
+      box-shadow:0 2px 6px rgba(201,150,15,.4); transition:transform .15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+    .align-wrap { flex-shrink:0; }
+    .align-btns { display:flex; gap:.4rem; margin-top:.42rem; }
+    .align-btn {
+      padding:.4rem .65rem; border:1.5px solid var(--border); border-radius:9px;
+      background:rgba(255,255,255,.03); color:var(--muted); cursor:pointer;
+      font-family:'Cairo',sans-serif; font-size:.78rem; font-weight:700;
+      transition:all .15s; white-space:nowrap;
+    }
+    .align-btn:hover { border-color:var(--gold-mid); color:var(--text); }
+    .align-btn.active { border-color:var(--gold-mid); background:rgba(201,150,15,.10); color:var(--gold-bright); }
+
+    /* COLOR SWATCHES */
+    .color-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+    .color-item > span { display:block; font-size:.75rem; font-weight:600; color:var(--muted); margin-bottom:.35rem; }
+    .color-swatch {
+      position:relative; height:50px; border-radius:12px; border:1px solid var(--border);
+      overflow:hidden; cursor:pointer; transition:border-color .2s,transform .15s;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .color-swatch:hover { border-color:var(--gold-mid); transform:translateY(-1px); }
+    .color-swatch .pen { font-size:14px; color:rgba(255,255,255,.75); pointer-events:none; filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)); position:relative; z-index:1; }
+    .color-swatch input[type="color"] { position:absolute; inset:-4px; width:calc(100%+8px); height:calc(100%+8px); opacity:0; cursor:pointer; padding:0; border:none; }
+    .swatch-bg { position:absolute; inset:0; border-radius:11px; background:var(--swatch-color,#000); transition:background .1s; }
+
+    /* FRAME PRESETS */
+    .frame-presets { display:flex; flex-wrap:wrap; gap:.45rem; }
+    .preset {
+      padding:.38rem .85rem; border-radius:9px; border:2px solid transparent;
+      font-family:'Cairo',sans-serif; font-size:.8rem; font-weight:700;
+      cursor:pointer; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.7);
+      transition:transform .15s,border-color .15s,box-shadow .15s;
+    }
+    .preset:hover { transform:translateY(-2px); }
+    .preset.active { border-color:rgba(255,255,255,.75); box-shadow:0 0 0 3px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.4); }
+    .custom-picker { margin-top:.75rem; display:none; }
+    .custom-picker.show { display:block; }
+    .custom-picker .color-swatch { height:52px; }
+
+    /* GENERATE BTN */
+    .btn-gen {
+      width:100%; padding:1rem; border:none; border-radius:13px;
+      background:linear-gradient(100deg,#7b4c00,#c9960f 30%,#ffcc40 60%,#c9960f 80%,#7b4c00);
+      background-size:280% 100%; background-position:100% center;
+      color:#1a0c00; font-family:'Cairo',sans-serif; font-size:1rem; font-weight:900;
+      cursor:pointer; transition:background-position .45s,transform .2s,box-shadow .2s;
+    }
+    .btn-gen:hover { background-position:0% center; transform:translateY(-2px); box-shadow:0 12px 32px rgba(201,150,15,.38); }
+    .btn-gen:active { transform:none; }
+    .btn-gen:disabled { opacity:.65; cursor:not-allowed; transform:none!important; box-shadow:none!important; }
+
+    /* PREVIEW */
+    .preview { display:none; }
+    .preview.on { display:block; animation:rise .55s cubic-bezier(.16,1,.3,1); }
+    @keyframes rise { from{opacity:0;transform:translateY(28px) scale(.97)} to{opacity:1;transform:none} }
+    .preview-lbl { text-align:center; font-size:.75rem; font-weight:700; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; margin-bottom:.8rem; }
+    #cardImg { width:100%; border-radius:16px; border:1px solid rgba(201,150,15,.18); box-shadow:0 30px 80px rgba(0,0,0,.65); margin-bottom:1rem; display:block; }
+    .btn-dl {
+      width:100%; padding:.92rem; border:1px solid rgba(201,150,15,.32); border-radius:13px;
+      background:rgba(201,150,15,.07); color:var(--gold-bright);
+      font-family:'Cairo',sans-serif; font-size:.95rem; font-weight:700; cursor:pointer; transition:all .2s;
+    }
+    .btn-dl:hover { background:rgba(201,150,15,.14); border-color:var(--gold-bright); transform:translateY(-1px); }
+
+    #hiddenQR { position:absolute; left:-9999px; top:0; }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="badge"><span class="badge-dot"></span> بطاقة رسمية</div>
+    <h1>مولّد بطاقة كيو آر كود</h1>
+    <p>بطاقة احترافية جاهزة للطباعة والنشر</p>
+  </div>
+
+  <div class="form-card">
+
+    <!-- الخط -->
+    <div class="sec-sep">🔤 الخط</div>
+    <div class="font-grid">
+      <button class="font-chip active" data-font="Cairo">
+        <span class="fp" style="font-family:'Cairo';font-weight:900">عنوان</span>
+        <span class="fl">Cairo</span>
+      </button>
+      <button class="font-chip" data-font="Tajawal">
+        <span class="fp" style="font-family:'Tajawal';font-weight:800">عنوان</span>
+        <span class="fl">Tajawal</span>
+      </button>
+      <button class="font-chip" data-font="Amiri">
+        <span class="fp" style="font-family:'Amiri';font-weight:700">عنوان</span>
+        <span class="fl">Amiri</span>
+      </button>
+      <button class="font-chip" data-font="Noto Kufi Arabic">
+        <span class="fp" style="font-family:'Noto Kufi Arabic';font-weight:900">عنوان</span>
+        <span class="fl">Kufi</span>
+      </button>
+      <button class="font-chip" data-font="Almarai">
+        <span class="fp" style="font-family:'Almarai';font-weight:800">عنوان</span>
+        <span class="fl">Almarai</span>
+      </button>
+      <button class="font-chip" data-font="IBM Plex Sans Arabic">
+        <span class="fp" style="font-family:'IBM Plex Sans Arabic';font-weight:700">عنوان</span>
+        <span class="fl">IBM Plex</span>
+      </button>
+      <button class="font-chip" data-font="Readex Pro">
+        <span class="fp" style="font-family:'Readex Pro';font-weight:700">عنوان</span>
+        <span class="fl">Readex</span>
+      </button>
+    </div>
+
+    <!-- المقاس والمحاذاة -->
+    <div class="sa-row">
+      <div class="size-wrap">
+        <label class="field-label">📏 مقاس الخط</label>
+        <div class="size-inner">
+          <span class="size-val" id="fontSizeVal">42px</span>
+          <input type="range" id="fontSize" min="22" max="72" value="42"
+            oninput="document.getElementById('fontSizeVal').textContent=this.value+'px'" />
+        </div>
+      </div>
+      <div class="align-wrap">
+        <label class="field-label">⬌ المحاذاة</label>
+        <div class="align-btns">
+          <button class="align-btn" data-align="right">يمين</button>
+          <button class="align-btn active" data-align="center">وسط</button>
+          <button class="align-btn" data-align="left">يسار</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- العنوان -->
+    <div class="input-group">
+      <label class="field-label" for="titleInput">✏️ عنوان الرابط</label>
+      <textarea id="titleInput" placeholder="أدخل العنوان هنا&#10;يمكنك كتابة أكثر من سطر"></textarea>
+    </div>
+
+    <!-- الرابط -->
+    <div class="input-group">
+      <label class="field-label" for="urlInput">🔗 الرابط (URL)</label>
+      <input type="url" id="urlInput" placeholder="https://example.com" />
+      <div class="err" id="errMsg">الرجاء إدخال رابط صالح</div>
+    </div>
+
+    <!-- ألوان الكيو آر -->
+    <div class="sec-sep">🎨 ألوان الكيو آر</div>
+    <div class="input-group">
+      <div class="color-row">
+        <div class="color-item">
+          <span>لون الرمز (النقاط)</span>
+          <div class="color-swatch" id="swQrDark">
+            <div class="swatch-bg" style="--swatch-color:#000000"></div>
+            <span class="pen">✎</span>
+            <input type="color" id="qrDark" value="#000000"
+              oninput="document.querySelector('#swQrDark .swatch-bg').style.setProperty('--swatch-color',this.value)" />
+          </div>
+        </div>
+        <div class="color-item">
+          <span>خلفية الكيو آر</span>
+          <div class="color-swatch" id="swQrLight">
+            <div class="swatch-bg" style="--swatch-color:#ffffff"></div>
+            <span class="pen">✎</span>
+            <input type="color" id="qrLight" value="#ffffff"
+              oninput="document.querySelector('#swQrLight .swatch-bg').style.setProperty('--swatch-color',this.value)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- لون الإطار -->
+    <div class="sec-sep">🖼️ لون الإطار والزخارف</div>
+    <div class="input-group" style="margin-bottom:1.5rem">
+      <div class="frame-presets">
+        <button class="preset active" data-preset="gold"   style="background:linear-gradient(135deg,#8a5800,#ffcc40)">ذهبي</button>
+        <button class="preset"        data-preset="silver" style="background:linear-gradient(135deg,#4a6070,#c0d8ee)">فضي</button>
+        <button class="preset"        data-preset="blue"   style="background:linear-gradient(135deg,#1230a0,#60a5fa)">أزرق</button>
+        <button class="preset"        data-preset="green"  style="background:linear-gradient(135deg,#0a5520,#22c55e)">أخضر</button>
+        <button class="preset"        data-preset="purple" style="background:linear-gradient(135deg,#50109a,#c084fc)">بنفسجي</button>
+        <button class="preset"        data-preset="red"    style="background:linear-gradient(135deg,#800010,#f87171)">أحمر</button>
+        <button class="preset"        data-preset="rose"   style="background:linear-gradient(135deg,#901050,#f9a8d4)">وردي</button>
+        <button class="preset"        data-preset="cyan"   style="background:linear-gradient(135deg,#065a6a,#22d3ee)">سماوي</button>
+        <button class="preset"        data-preset="custom" style="background:conic-gradient(from 0deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)">مخصص ✦</button>
+      </div>
+      <div class="custom-picker" id="customPickerWrap">
+        <div class="color-swatch" id="swCustom">
+          <div class="swatch-bg" style="--swatch-color:#6366f1"></div>
+          <span class="pen">✎ اختر لوناً</span>
+          <input type="color" id="frameCustomColor" value="#6366f1"
+            oninput="document.querySelector('#swCustom .swatch-bg').style.setProperty('--swatch-color',this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-gen" id="genBtn" onclick="generate()">✦ توليد البطاقة الرسمية</button>
+  </div>
+
+  <div class="preview" id="preview">
+    <div class="preview-lbl">معاينة البطاقة</div>
+    <img id="cardImg" src="" alt="بطاقة كيو آر كود" />
+    <button class="btn-dl" onclick="download()">⬇️ تحميل البطاقة بجودة عالية (PNG)</button>
+  </div>
+</div>
+
+<div id="hiddenQR"></div>
+
+<script>
+/* ══════════ FONTS ══════════ */
+const FONTS = {
+  'Cairo':                { weight:'900' },
+  'Tajawal':              { weight:'800' },
+  'Amiri':                { weight:'700' },
+  'Noto Kufi Arabic':     { weight:'900' },
+  'Almarai':              { weight:'800' },
+  'IBM Plex Sans Arabic': { weight:'700' },
+  'Readex Pro':           { weight:'700' },
+};
+
+/* ══════════ FRAME PRESETS ══════════ */
+const FRAME_COLORS = {
+  gold:   { mid:'#c9960f', bright:'#ffcc40', dark:'#5e3600' },
+  silver: { mid:'#8a9db5', bright:'#d4e5f5', dark:'#3a4e60' },
+  blue:   { mid:'#2563eb', bright:'#93c5fd', dark:'#1e3a8a' },
+  green:  { mid:'#16a34a', bright:'#6ee7b7', dark:'#14532d' },
+  purple: { mid:'#7c3aed', bright:'#d8b4fe', dark:'#3b0764' },
+  red:    { mid:'#dc2626', bright:'#fca5a5', dark:'#7f1d1d' },
+  rose:   { mid:'#e11d78', bright:'#fbcfe8', dark:'#7a1038' },
+  cyan:   { mid:'#0891b2', bright:'#67e8f9', dark:'#0c4a6e' },
+};
+
+/* ══════════ STATE ══════════ */
+let activeFont   = 'Cairo';
+let activeAlign  = 'center';
+let activePreset = 'gold';
+
+/* ══════════ HANDLERS ══════════ */
+document.querySelectorAll('.font-chip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.font-chip').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); activeFont = b.dataset.font;
+}));
+
+document.querySelectorAll('.align-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.align-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); activeAlign = b.dataset.align;
+}));
+
+document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.preset').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); activePreset = b.dataset.preset;
+  document.getElementById('customPickerWrap').classList.toggle('show', activePreset === 'custom');
+}));
+
+document.getElementById('urlInput').addEventListener('keydown', e => { if(e.key==='Enter') generate(); });
+
+/* ══════════ GENERATE ══════════ */
+let savedDataURL = '';
+
+async function generate() {
+  const url      = document.getElementById('urlInput').value.trim();
+  const title    = document.getElementById('titleInput').value.trim();
+  const fontSize = parseInt(document.getElementById('fontSize').value);
+  const qrDark   = document.getElementById('qrDark').value;
+  const qrLight  = document.getElementById('qrLight').value;
+  const err = document.getElementById('errMsg');
+  const btn = document.getElementById('genBtn');
+
+  if (!url) { err.classList.add('on'); return; }
+  err.classList.remove('on');
+
+  btn.textContent = '⏳ جارٍ الإنشاء...';
+  btn.disabled = true;
+
+  const fc = activePreset === 'custom'
+    ? buildCustomFC(document.getElementById('frameCustomColor').value)
+    : FRAME_COLORS[activePreset] || FRAME_COLORS.gold;
+  const fontW = FONTS[activeFont]?.weight || '700';
+
+  const qrDiv = document.getElementById('hiddenQR');
+  qrDiv.innerHTML = '';
+  new QRCode(qrDiv, { text:url, width:420, height:420, colorDark:qrDark, colorLight:qrLight, correctLevel:QRCode.CorrectLevel.H });
+
+  await delay(350);
+  try {
+    await document.fonts.load(`${fontW} ${fontSize}px "${activeFont}"`);
+    await document.fonts.load(`600 21px "Cairo"`);
+    await document.fonts.load(`400 13px "Cairo"`);
+  } catch(e) {}
+
+  savedDataURL = await buildCard(url, title, { fc, qrDark, qrLight, fontFamily:activeFont, fontWeight:fontW, fontSize, alignment:activeAlign });
+
+  const img = document.getElementById('cardImg');
+  img.src = savedDataURL;
+  const pv = document.getElementById('preview');
+  pv.classList.remove('on'); void pv.offsetWidth; pv.classList.add('on');
+  setTimeout(() => pv.scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+
+  btn.textContent = '✦ توليد البطاقة الرسمية';
+  btn.disabled = false;
+}
+
+function download() {
+  if (!savedDataURL) return;
+  const a = document.createElement('a');
+  a.download = 'bataqa-qr.png'; a.href = savedDataURL; a.click();
+}
+
+/* ══════════ CARD BUILDER ══════════ */
+async function buildCard(url, title, opts) {
+  const { fc, qrDark, qrLight, fontFamily, fontWeight, fontSize, alignment } = opts;
+  const W = 820;
+
+  // Pre-measure title
+  const tmp = document.createElement('canvas').getContext('2d');
+  tmp.font = `${fontWeight} ${fontSize}px "${fontFamily}"`;
+  tmp.direction = 'rtl';
+  const LINE_H = Math.ceil(fontSize * 1.55);
+  const titleLines = wrapText(tmp, title || 'رابط مباشر', W - 130, 6);
+
+  const TITLE_Y  = 198;
+  const titleEnd = TITLE_Y + titleLines.length * LINE_H;
+  const QR_Y     = Math.max(titleEnd + 52, 335);
+  const QR_SIZE  = 350;
+  const BELOW_QR = QR_Y + QR_SIZE + 58;
+  const H        = BELOW_QR + 180;
+
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+
+  /* BG */
+  rfill(ctx, '#ffffff', 0, 0, W, H);
+  ctx.fillStyle = 'rgba(0,0,50,0.028)';
+  for (let x=20; x<W; x+=22) for (let y=20; y<H; y+=22) {
+    ctx.beginPath(); ctx.arc(x,y,1,0,Math.PI*2); ctx.fill();
+  }
+  rrect(ctx,4,4,W-8,H-8,14);
+  ctx.strokeStyle = hexRGBA(fc.mid,0.22); ctx.lineWidth = 1.8; ctx.stroke();
+
+  /* TOP DECO */
+  decoRow(ctx, W, 74, fc);
+
+  /* LABEL */
+  ctx.direction='rtl'; ctx.textAlign='center';
+  ctx.fillStyle = hexRGBA(fc.dark,0.70);
+  ctx.font = '600 15px "Cairo"';
+  ctx.fillText('◈  كيو آر كود رسمي  ◈', W/2, 126);
+
+  /* TITLE */
+  const titleX = alignment==='center' ? W/2 : alignment==='right' ? W-55 : 55;
+  ctx.textAlign = alignment; ctx.direction = 'rtl';
+  ctx.fillStyle = '#0d1a35';
+  ctx.font = `${fontWeight} ${fontSize}px "${fontFamily}"`;
+  let ty = TITLE_Y;
+  titleLines.forEach(l => { if (l !== undefined) ctx.fillText(l, titleX, ty); ty += LINE_H; });
+
+  /* QR HALO */
+  radFill(ctx, W/2, QR_Y+QR_SIZE/2, QR_SIZE*.2, W/2, QR_Y+QR_SIZE/2, QR_SIZE*.95,
+    hexRGBA(fc.mid,.07), 'transparent', (W-QR_SIZE)/2-90, QR_Y-90, QR_SIZE+180, QR_SIZE+180);
+
+  /* QR FRAME */
+  ctx.strokeStyle = fGrad(ctx,W,fc); ctx.lineWidth = 2.5;
+  const fx=(W-QR_SIZE)/2-28, fy=QR_Y-28, fw=QR_SIZE+56, fh=QR_SIZE+56;
+  rrect(ctx,fx,fy,fw,fh,18); ctx.stroke();
+  brackets(ctx,fx,fy,fw,fh,18,26,fc);
+
+  /* QR BG */
+  ctx.fillStyle = qrLight;
+  rrect(ctx,fx+12,fy+12,fw-24,fh-24,10); ctx.fill();
+
+  /* QR CODE */
+  const qrEl = document.querySelector('#hiddenQR canvas') || document.querySelector('#hiddenQR img');
+  if (qrEl) ctx.drawImage(qrEl,(W-QR_SIZE)/2,QR_Y,QR_SIZE,QR_SIZE);
+
+  /* SCAN TEXT */
+  ctx.textAlign='center'; ctx.direction='rtl';
+  ctx.fillStyle = 'rgba(20,40,90,0.62)';
+  ctx.font = '600 21px "Cairo"';
+  ctx.fillText('امسح الرمز للوصول المباشر', W/2, BELOW_QR);
+  ctx.fillStyle = fc.mid;
+  [-84,-42,0,42,84].forEach(dx => { ctx.beginPath(); ctx.arc(W/2+dx,BELOW_QR+25,3.5,0,Math.PI*2); ctx.fill(); });
+
+  /* URL */
+  ctx.fillStyle='rgba(60,90,150,0.50)'; ctx.font='400 13px "Cairo"';
+  ctx.direction='ltr';
+  const du = url.length>70 ? url.slice(0,70)+'...' : url;
+  ctx.fillText(du, W/2, BELOW_QR+62);
+  ctx.direction='rtl';
+
+  /* DIVIDER */
+  decoLine(ctx, W, BELOW_QR+88, true, fc);
+
+  /* BOTTOM DECO */
+  decoRow(ctx, W, H-72, fc);
+
+  return c.toDataURL('image/png');
+}
+
+/* ══════════ HELPERS ══════════ */
+function fGrad(ctx,W,fc) {
+  const g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,    hexRGBA(fc.dark,0));
+  g.addColorStop(0.12, fc.dark);
+  g.addColorStop(0.38, fc.mid);
+  g.addColorStop(0.5,  fc.bright);
+  g.addColorStop(0.62, fc.mid);
+  g.addColorStop(0.88, fc.dark);
+  g.addColorStop(1,    hexRGBA(fc.dark,0));
+  return g;
+}
+function decoRow(ctx,W,y,fc) {
+  ctx.strokeStyle=fGrad(ctx,W,fc);
+  ctx.lineWidth=1.6; ln(ctx,52,y,W-52,y);
+  ctx.lineWidth=0.75; ln(ctx,82,y+11,W-82,y+11);
+  dia(ctx,W/2,   y+5.5,16,fc.bright);
+  dia(ctx,W/2-200,y+5.5,8,fc.mid);
+  dia(ctx,W/2+200,y+5.5,8,fc.mid);
+}
+function decoLine(ctx,W,y,small,fc) {
+  ctx.strokeStyle=fGrad(ctx,W,fc); ctx.lineWidth=1.6;
+  ln(ctx,small?100:70,y,W-(small?100:70),y);
+  dia(ctx,W/2,    y,small?10:13,fc.bright);
+  dia(ctx,W/2-140,y,small? 6: 8,fc.mid);
+  dia(ctx,W/2+140,y,small? 6: 8,fc.mid);
+}
+function brackets(ctx,x,y,w,h,r,sz,fc) {
+  ctx.strokeStyle=fc.bright; ctx.lineWidth=3;
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,sx,sy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx+sx*r,cy); ctx.lineTo(cx+sx*(r+sz),cy);
+    ctx.moveTo(cx,cy+sy*r); ctx.lineTo(cx,cy+sy*(r+sz));
+    ctx.stroke();
+  });
+}
+function dia(ctx,cx,cy,size,color) {
+  ctx.fillStyle=color; ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.PI/4);
+  ctx.fillRect(-size/2,-size/2,size,size); ctx.restore();
+}
+function ln(ctx,x1,y1,x2,y2) { ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function rfill(ctx,s,x,y,w,h) { ctx.fillStyle=s; ctx.fillRect(x,y,w,h); }
+function radFill(ctx,x0,y0,r0,x1,y1,r1,c0,c1,rx,ry,rw,rh) {
+  const g=ctx.createRadialGradient(x0,y0,r0,x1,y1,r1);
+  g.addColorStop(0,c0); g.addColorStop(1,c1);
+  ctx.fillStyle=g; ctx.fillRect(rx,ry,rw,rh);
+}
+function rrect(ctx,x,y,w,h,r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+
+/* wrapText: supports \n line breaks + auto-wrap */
+function wrapText(ctx, text, maxW, maxLines=6) {
+  if (!text) return [''];
+  const result = [];
+  for (const para of text.split('\n')) {
+    if (!para.trim()) {
+      if (result.length > 0) { result.push(''); if (result.length>=maxLines) break; }
+      continue;
+    }
+    let cur = '';
+    for (const w of para.trim().split(/\s+/)) {
+      const test = cur ? cur+' '+w : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        result.push(cur); if (result.length>=maxLines) { cur=''; break; }
+        cur = w;
+      } else { cur = test; }
+    }
+    if (cur && result.length<maxLines) result.push(cur);
+    if (result.length>=maxLines) break;
+  }
+  return result.slice(0,maxLines);
+}
+
+function hexRGBA(hex,a) {
+  hex=hex.replace('#','');
+  if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function buildCustomFC(hex) {
+  hex=hex.replace('#','');
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  return {
+    mid: '#'+hex,
+    bright: `#${c2h(Math.min(255,r+65))}${c2h(Math.min(255,g+65))}${c2h(Math.min(255,b+65))}`,
+    dark:   `#${c2h(Math.max(0,r-75))}${c2h(Math.max(0,g-75))}${c2h(Math.max(0,b-75))}`
+  };
+}
+function c2h(n) { return n.toString(16).padStart(2,'0'); }
+function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+</script>
+</body>
+</html>
